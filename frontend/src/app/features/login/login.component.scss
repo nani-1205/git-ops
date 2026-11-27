@@ -1,0 +1,193 @@
+.split-screen-login {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--color-bg);
+
+  .login-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--space-5) var(--space-6);
+    background-color: var(--color-surface);
+    position: relative;
+    z-index: 2;
+    border-right: 1px solid var(--color-border);
+
+    @media (max-width: 900px) {
+      padding: var(--space-4);
+    }
+
+    .login-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+
+        .brand-logo {
+          height: 32px;
+          width: auto;
+          object-fit: contain;
+        }
+
+        .brand-text {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--color-text);
+        }
+      }
+
+      .theme-select-container {
+        width: 110px;
+
+        ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+          display: none;
+        }
+        ::ng-deep .mat-mdc-text-field-wrapper {
+          padding: 0 8px;
+          height: 34px;
+        }
+        ::ng-deep .mat-mdc-form-field-flex {
+          height: 34px;
+          align-items: center;
+        }
+      }
+    }
+
+    .login-card-center {
+      max-width: 440px;
+      width: 100%;
+      margin: auto 0;
+      padding: var(--space-4) 0;
+
+      .product-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        background: var(--color-surface-hover);
+        color: var(--color-primary);
+        border: 1px solid var(--color-border);
+        margin-bottom: var(--space-3);
+
+        .badge-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: var(--color-success);
+        }
+      }
+
+      .welcome-heading {
+        font-size: 38px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        color: var(--color-text);
+        margin: 0 0 var(--space-2) 0;
+
+        span {
+          color: var(--color-primary);
+        }
+
+        @media (max-width: 600px) {
+          font-size: 30px;
+        }
+      }
+
+      .welcome-subtext {
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--color-text-secondary);
+        margin: 0 0 var(--space-5) 0;
+      }
+
+      .action-box {
+        margin-bottom: var(--space-4);
+
+        .btn-gitlab-sso {
+          width: 100%;
+          height: 50px;
+          border-radius: var(--radius-md);
+          font-size: 15px;
+          font-weight: 600;
+          background-color: var(--color-primary);
+          color: #ffffff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--space-2);
+          transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+          box-shadow: 0 4px 12px rgba(252, 109, 38, 0.25);
+
+          &:hover {
+            background-color: var(--color-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(252, 109, 38, 0.35);
+          }
+
+          &:active {
+            transform: translateY(0);
+          }
+
+          .gitlab-icon {
+            flex-shrink: 0;
+          }
+        }
+      }
+
+      .login-footer {
+        font-size: 13px;
+        color: var(--color-text-muted);
+        display: flex;
+        gap: 6px;
+
+        .support-link {
+          color: var(--color-primary);
+          text-decoration: none;
+          font-weight: 500;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+
+  .login-right {
+    flex: 1.2;
+    position: relative;
+    overflow: hidden;
+
+    @media (max-width: 900px) {
+      display: none;
+    }
+
+    .illustration-cover {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+
+      .illustration-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(11, 15, 25, 0.4) 0%, rgba(11, 15, 25, 0.1) 100%);
+      }
+    }
+  }
+}

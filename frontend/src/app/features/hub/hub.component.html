@@ -1,0 +1,53 @@
+<main class="hub-container" id="hub-main-content">
+  <!-- Hero Section -->
+  <section class="hub-hero">
+    <div class="system-status-pill">
+      <span class="status-indicator-dot"></span>
+      <span>All systems operational</span>
+    </div>
+
+    <h1 class="hero-title">Welcome to GIT-OPS</h1>
+    <p class="hero-subtitle">
+      Select a tool to begin. Your GitLab data and repository cache are ready.
+    </p>
+  </section>
+
+  <!-- Interactive Tool Grid -->
+  <section class="tool-grid" role="list">
+    @for (tool of tools; track tool.id) {
+      <mat-card 
+        class="tool-card" 
+        role="listitem" 
+        tabindex="0" 
+        matRipple 
+        [matRippleColor]="'rgba(252, 109, 38, 0.1)'"
+        (click)="selectTool(tool.id)"
+        (keydown.enter)="selectTool(tool.id)"
+        (keydown.space)="selectTool(tool.id); $event.preventDefault()"
+        [attr.aria-label]="'Open ' + tool.title + ' tool'">
+        
+        <div class="tool-card-header">
+          <div class="tool-icon-wrapper" aria-hidden="true">
+            <mat-icon>{{ tool.icon }}</mat-icon>
+          </div>
+          <div class="tool-arrow" aria-hidden="true">
+            <mat-icon>arrow_forward</mat-icon>
+          </div>
+        </div>
+
+        <mat-card-content class="tool-card-body">
+          <h3 class="tool-title">{{ tool.title }}</h3>
+          <p class="tool-desc">{{ tool.description }}</p>
+        </mat-card-content>
+
+        <mat-card-footer class="tool-card-footer">
+          <div class="chip-container">
+            @for (tag of tool.tags; track tag) {
+              <span class="tool-tag">{{ tag }}</span>
+            }
+          </div>
+        </mat-card-footer>
+      </mat-card>
+    }
+  </section>
+</main>

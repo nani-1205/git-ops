@@ -3,3 +3,9 @@
 gitlab-scan.db
 gitlab-scan.exe
 old
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/

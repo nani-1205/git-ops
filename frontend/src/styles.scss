@@ -1,0 +1,204 @@
+// ── Material 3 Theming & Design Tokens ──────────────────────────────────────
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+// Define custom Material 3 themes using M3 palette definitions
+$dark-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: mat.$orange-palette,
+    tertiary: mat.$cyan-palette,
+  ),
+  typography: (
+    brand-family: 'IBM Plex Sans, sans-serif',
+    plain-family: 'IBM Plex Sans, sans-serif',
+    bold-weight: 600,
+    medium-weight: 500,
+    regular-weight: 400
+  ),
+  density: (
+    scale: 0
+  )
+));
+
+$light-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$orange-palette,
+    tertiary: mat.$cyan-palette,
+  ),
+  typography: (
+    brand-family: 'IBM Plex Sans, sans-serif',
+    plain-family: 'IBM Plex Sans, sans-serif',
+    bold-weight: 600,
+    medium-weight: 500,
+    regular-weight: 400
+  ),
+  density: (
+    scale: 0
+  )
+));
+
+// Base Design Tokens & Reset
+:root {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// ── Dark Mode (Default) ─────────────────────────────────────────────────────
+body.theme-dark {
+  --color-bg: #0b0f19;
+  --color-surface: #111827;
+  --color-surface-hover: #1f2937;
+  --color-surface-elevated: #1e293b;
+  --color-border: #1f293d;
+  --color-border-subtle: #172033;
+  --color-text: #f3f4f6;
+  --color-text-secondary: #9ca3af;
+  --color-text-muted: #6b7280;
+
+  --color-primary: #fc6d26;
+  --color-primary-hover: #e24329;
+  --color-accent: #14b8a6;
+  --color-accent-subtle: rgba(20, 184, 166, 0.15);
+  
+  --color-success: #22c55e;
+  --color-success-bg: rgba(34, 197, 94, 0.12);
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+  --color-danger: #ef4444;
+  --color-danger-bg: rgba(239, 68, 68, 0.12);
+
+  --code-bg: #030712;
+  --code-border: #1f2937;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --scrollbar-thumb: #374151;
+
+  @include mat.all-component-colors($dark-theme);
+}
+
+// ── Light Mode ──────────────────────────────────────────────────────────────
+body.theme-light {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-surface-elevated: #ffffff;
+  --color-border: #e2e8f0;
+  --color-border-subtle: #edf2f7;
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+
+  --color-primary: #e24329;
+  --color-primary-hover: #c43822;
+  --color-accent: #0d9488;
+  --color-accent-subtle: rgba(13, 148, 136, 0.1);
+
+  --color-success: #16a34a;
+  --color-success-bg: rgba(22, 163, 74, 0.1);
+  --color-warning: #d97706;
+  --color-warning-bg: rgba(217, 119, 6, 0.1);
+  --color-danger: #dc2626;
+  --color-danger-bg: rgba(220, 38, 38, 0.1);
+
+  --code-bg: #f1f5f9;
+  --code-border: #cbd5e1;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --scrollbar-thumb: #cbd5e1;
+
+  @include mat.all-component-colors($light-theme);
+}
+
+// ── Mint Mode (Retro & Fresh) ───────────────────────────────────────────────
+body.theme-mint {
+  --color-bg: #f0fdfa;
+  --color-surface: #ffffff;
+  --color-surface-hover: #ccfbf1;
+  --color-surface-elevated: #ffffff;
+  --color-border: #99f6e4;
+  --color-border-subtle: #e6fffa;
+  --color-text: #134e4a;
+  --color-text-secondary: #0f766e;
+  --color-text-muted: #115e59;
+
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-accent: #ea580c;
+  --color-accent-subtle: rgba(234, 88, 12, 0.12);
+
+  --color-success: #059669;
+  --color-success-bg: rgba(5, 150, 105, 0.12);
+  --color-warning: #d97706;
+  --color-warning-bg: rgba(217, 119, 6, 0.12);
+  --color-danger: #dc2626;
+  --color-danger-bg: rgba(220, 38, 38, 0.12);
+
+  --code-bg: #e6fffa;
+  --code-border: #99f6e4;
+  --shadow-card: 0 4px 16px rgba(15, 118, 110, 0.08);
+  --shadow-hover: 0 8px 24px rgba(15, 118, 110, 0.16);
+  --scrollbar-thumb: #5eead4;
+
+  @include mat.all-component-colors($light-theme);
+}
+
+// Global Element Rules
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+// Custom Scrollbar
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+// Accessible Focus Outlines
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+// Code snippets
+code, pre {
+  font-family: var(--font-mono);
+}

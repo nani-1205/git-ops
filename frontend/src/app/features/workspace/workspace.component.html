@@ -1,0 +1,381 @@
+<div class="workspace-layout">
+  <!-- ═══════════════════════════════════════════════════════ LEFT SIDEBAR -->
+  <aside class="groups-sidebar" aria-label="Groups navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-title-row">
+        <mat-icon class="folder-icon">folder_special</mat-icon>
+        <h3>Your Groups</h3>
+      </div>
+      <span class="group-count-badge">{{ groups().length }}</span>
+    </div>
+
+    <div class="sidebar-search">
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <input 
+          matInput 
+          type="text" 
+          placeholder="Search groups..." 
+          [ngModel]="groupSearchText()" 
+          (ngModelChange)="groupSearchText.set($event)"
+          aria-label="Filter groups">
+      </mat-form-field>
+    </div>
+
+    <!-- Groups Recursive Tree List -->
+    <div class="groups-tree-container">
+      @if (isGroupsLoading()) {
+        <div class="loading-state">
+          <mat-spinner diameter="24"></mat-spinner>
+          <span>Loading groups...</span>
+        </div>
+      } @else {
+        <ul class="group-tree-list">
+          @for (group of rootGroups(); track group.id) {
+            <ng-container *ngTemplateOutlet="groupNodeTemplate; context: { $implicit: group, level: 0 }"></ng-container>
+          }
+        </ul>
+      }
+    </div>
+  </aside>
+
+  <!-- Group Node Recursive Template -->
+  <ng-template #groupNodeTemplate let-node let-level="level">
+    <li class="group-node-item" [style.paddingLeft.px]="level * 16 + 8">
+      <div class="group-row" [class.selected]="workspaceState.selectedGroupIds().has(node.id)">
+        @if (node.children && node.children.length > 0) {
+          <button mat-icon-button class="btn-expander" (click)="toggleGroupExpansion(node, $event)" aria-label="Toggle Subgroups">
+            <mat-icon>{{ node.expanded ? 'expand_more' : 'chevron_right' }}</mat-icon>
+          </button>
+        } @else {
+          <span class="expander-spacer"></span>
+        }
+
+        <mat-checkbox 
+          [checked]="workspaceState.selectedGroupIds().has(node.id)"
+          (change)="toggleGroupSelection(node, $event.checked)"
+          class="group-checkbox"
+          color="primary">
+        </mat-checkbox>
+
+        <span class="group-label" [title]="node.full_path" (click)="node.children?.length ? toggleGroupExpansion(node, $event) : null">
+          {{ node.name }}
+        </span>
+      </div>
+
+      @if (node.expanded && node.children && node.children.length > 0) {
+        <ul class="subgroups-list">
+          @for (child of node.children; track child.id) {
+            <ng-container *ngTemplateOutlet="groupNodeTemplate; context: { $implicit: child, level: level + 1 }"></ng-container>
+          }
+        </ul>
+      }
+    </li>
+  </ng-template>
+
+  <!-- ═══════════════════════════════════════════════════════ MAIN CONTENT -->
+  <main class="workspace-main" id="main-content">
+    <div class="tool-content-card">
+      <!-- Tool Header -->
+      <div class="tool-header">
+        <div class="tool-icon-badge">
+          @switch (workspaceState.activeTool()) {
+            @case ('scanner') { <mat-icon>search</mat-icon> }
+            @case ('commits') { <mat-icon>date_range</mat-icon> }
+            @case ('compare') { <mat-icon>compare_arrows</mat-icon> }
+          }
+        </div>
+        <div class="tool-title-box">
+          <h2>
+            @switch (workspaceState.activeTool()) {
+              @case ('scanner') { Code Scanner }
+              @case ('commits') { Commit Reporter }
+              @case ('compare') { Branch Compare }
+            }
+          </h2>
+          <p class="tool-subtitle">
+            @switch (workspaceState.activeTool()) {
+              @case ('scanner') { Recursively search multiple repos in parallel for keywords, endpoints, or deprecated code. }
+              @case ('commits') { Extract user commits and line diffs (+ / -) over a custom date range. }
+              @case ('compare') { Analyze commits and branch divergence between source and target branches. }
+            }
+          </p>
+        </div>
+      </div>
+
+      <!-- Empty State: No Group Selected -->
+      @if (workspaceState.selectedGroupIds().size === 0) {
+        <div class="empty-state-notice">
+          <mat-icon>info</mat-icon>
+          <span>Please select one or more groups from the sidebar to load their repositories.</span>
+        </div>
+      } @else {
+        <!-- Repository Multi-Select Section -->
+        <div class="repo-selection-section">
+          <div class="repo-section-header">
+            <span class="section-label">
+              Repositories 
+              <span class="badge-count">{{ workspaceState.selectedProjectIds().size }} / {{ projects().length }} selected</span>
+            </span>
+
+            <mat-checkbox 
+              [checked]="isAllProjectsSelected()" 
+              (change)="toggleSelectAllProjects($event.checked)"
+              class="select-all-checkbox">
+              Select All
+            </mat-checkbox>
+          </div>
+
+          <div class="repo-search-bar">
+            <input 
+              type="text" 
+              class="repo-filter-input" 
+              placeholder="Filter repositories..." 
+              [ngModel]="projectSearchText()" 
+              (ngModelChange)="projectSearchText.set($event)">
+          </div>
+
+          <div class="projects-scroll-box">
+            @if (isProjectsLoading()) {
+              <div class="loading-state">
+                <mat-spinner diameter="20"></mat-spinner>
+                <span>Loading repositories...</span>
+              </div>
+            } @else if (filteredProjects.length === 0) {
+              <div class="no-projects-msg">No repositories found in selected groups.</div>
+            } @else {
+              <div class="projects-grid">
+                @for (project of filteredProjects; track project.id) {
+                  <div class="project-item" [class.selected]="isProjectSelected(project.id)">
+                    <mat-checkbox 
+                      [checked]="isProjectSelected(project.id)"
+                      (change)="toggleProjectSelection(project.id, $event.checked)">
+                      <span class="project-namespace">{{ project.path_with_namespace }}</span>
+                    </mat-checkbox>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Tool Input Fields -->
+        <div class="tool-form-section">
+          @if (workspaceState.activeTool() === 'scanner') {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Keywords (comma separated)</mat-label>
+              <textarea 
+                matInput 
+                rows="2" 
+                [(ngModel)]="keywords" 
+                placeholder="e.g. /api/v1/auth, /deprecated-endpoint, JWT_SECRET"></textarea>
+              <mat-hint>Separate multiple terms with commas to search concurrently.</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="medium-width">
+              <mat-label>Branch (optional)</mat-label>
+              <input matInput type="text" [(ngModel)]="branch" placeholder="e.g. main, develop, master">
+              <mat-hint>Defaults to repository default branch if empty.</mat-hint>
+            </mat-form-field>
+          }
+
+          @if (workspaceState.activeTool() === 'commits') {
+            <mat-form-field appearance="outline" class="medium-width">
+              <mat-label>Branch Name</mat-label>
+              <input matInput type="text" [(ngModel)]="commitsBranch" placeholder="e.g. main">
+            </mat-form-field>
+
+            <div class="date-row">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Start Date</mat-label>
+                <input matInput type="datetime-local" [(ngModel)]="startDate">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>End Date</mat-label>
+                <input matInput type="datetime-local" [(ngModel)]="endDate">
+              </mat-form-field>
+            </div>
+          }
+
+          @if (workspaceState.activeTool() === 'compare') {
+            <div class="compare-row">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Source Branch</mat-label>
+                <input matInput type="text" [(ngModel)]="sourceBranch" placeholder="e.g. feature/new-flow">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Target Branch</mat-label>
+                <input matInput type="text" [(ngModel)]="targetBranch" placeholder="e.g. main">
+              </mat-form-field>
+            </div>
+          }
+
+          <div class="action-submit-row">
+            <button 
+              mat-flat-button 
+              color="primary" 
+              class="btn-start-job" 
+              (click)="onSubmitJob()" 
+              [disabled]="isJobRunning() || workspaceState.selectedProjectIds().size === 0">
+              <mat-icon>play_arrow</mat-icon>
+              <span>{{ isJobRunning() ? 'Processing...' : 'Start Job' }}</span>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Active Job Loading Progress -->
+    @if (isJobRunning()) {
+      <div class="job-progress-card">
+        <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
+        <div class="progress-details">
+          <mat-spinner diameter="20"></mat-spinner>
+          <span>Processing repositories in background... Job ID: <strong>{{ currentJobId() }}</strong></span>
+        </div>
+      </div>
+    }
+
+    <!-- Results Panel -->
+    @if (hasSearched() && !isJobRunning()) {
+      <div class="results-container-card">
+        <div class="results-header">
+          <div class="results-title-row">
+            <h3>Results</h3>
+            <span class="results-badge">{{ results().length }} match(es)</span>
+          </div>
+
+          <div class="results-export-actions">
+            <button mat-stroked-button (click)="exportResults('pdf')" [disabled]="results().length === 0">
+              <mat-icon>picture_as_pdf</mat-icon>
+              <span>Export PDF</span>
+            </button>
+
+            @if (workspaceState.lastJobType() === 'commits' || workspaceState.lastJobType() === 'compare') {
+              <button mat-stroked-button (click)="exportResults('xlsx')" [disabled]="results().length === 0">
+                <mat-icon>table_chart</mat-icon>
+                <span>Export XLSX</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (results().length === 0) {
+          <div class="no-results-state">
+            <mat-icon>search_off</mat-icon>
+            <p>No matches or commits found for the specified parameters.</p>
+          </div>
+        } @else {
+          <!-- Scanner Results Table -->
+          @if (workspaceState.lastJobType() === 'scanner') {
+            <div class="table-responsive">
+              <table class="mat-elevation-z1 custom-material-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Keyword</th>
+                    <th>Context Snippet</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of results(); track $index) {
+                    <tr>
+                      <td class="cell-project"><strong>{{ row.project_name }}</strong></td>
+                      <td>
+                        <span class="keyword-highlight-pill">{{ row.keyword_found }}</span>
+                      </td>
+                      <td class="cell-snippet">
+                        <div class="file-path">{{ row.filename }}</div>
+                        <pre class="code-block"><code>{{ row.line_content }}</code></pre>
+                      </td>
+                      <td>
+                        <a [href]="row.deep_link" target="_blank" class="action-link" matTooltip="Open file in GitLab">
+                          View File
+                          <mat-icon class="external-icon">open_in_new</mat-icon>
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <!-- Commits Results Table -->
+          @if (workspaceState.lastJobType() === 'commits') {
+            <div class="table-responsive">
+              <table class="mat-elevation-z1 custom-material-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Author</th>
+                    <th>Date</th>
+                    <th>+ / -</th>
+                    <th>Commit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of results(); track $index) {
+                    <tr>
+                      <td class="cell-project"><strong>{{ row.project_name }}</strong></td>
+                      <td>{{ row.author_name }}</td>
+                      <td class="cell-date">{{ row.committed_date }}</td>
+                      <td>
+                        <span class="stat-add">+{{ row.additions }}</span> / 
+                        <span class="stat-del">-{{ row.deletions }}</span>
+                      </td>
+                      <td>
+                        <a [href]="row.web_url" target="_blank" class="action-link">
+                          {{ row.title }}
+                          <mat-icon class="external-icon">open_in_new</mat-icon>
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <!-- Compare Results Table -->
+          @if (workspaceState.lastJobType() === 'compare') {
+            <div class="table-responsive">
+              <table class="mat-elevation-z1 custom-material-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Ahead</th>
+                    <th>Behind</th>
+                    <th>Status</th>
+                    <th>+ / -</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of results(); track $index) {
+                    <tr>
+                      <td class="cell-project"><strong>{{ row.project_name }}</strong></td>
+                      <td>{{ row.ahead }}</td>
+                      <td>{{ row.behind }}</td>
+                      <td>
+                        <span class="status-pill" [class.status-synced]="row.status === 'Up to date'" [class.status-diverged]="row.status !== 'Up to date'">
+                          {{ row.status }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="stat-add">+{{ row.additions }}</span> / 
+                        <span class="stat-del">-{{ row.deletions }}</span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </div>
+    }
+  </main>
+</div>

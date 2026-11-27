@@ -3,6 +3,8 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 
 	"gitlab-code-scan/internal/config"
@@ -39,16 +41,9 @@ func main() {
 	})
 	staticGroup.Static("/", "./web/static")
 
-	r.LoadHTMLGlob("web/templates/*")
-
 	// Suppress browser favicon 404
 	r.GET("/favicon.ico", func(c *gin.Context) {
 		c.Status(http.StatusNoContent)
-	})
-
-	// Frontend routes
-	r.GET("/", func(c *gin.Context) {
-		c.HTML(200, "index.html", nil)
 	})
 
 	// Auth routes
@@ -74,6 +69,33 @@ func main() {
 		api.POST("/reports/compare", handlers.ReportCompareHandler)
 		api.POST("/reports/commits/export", handlers.ExportCommitsHandler)
 		api.POST("/reports/compare/export", handlers.ExportCompareHandler)
+	}
+
+	// ── Serve Angular SPA (if built) or fallback to legacy web ────────────────
+	distDir := "./frontend/dist/frontend/browser"
+	if _, err := os.Stat(distDir); err == nil {
+		r.Static("/images", distDir+"/images")
+		r.StaticFile("/favicon.ico", distDir+"/favicon.ico")
+
+		// SPA catch-all for Angular routes and assets
+		r.NoRoute(func(c *gin.Context) {
+			path := c.Request.URL.Path
+			if len(path) >= 4 && (path[:4] == "/api" || (len(path) >= 5 && path[:5] == "/auth")) {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Endpoint not found"})
+				return
+			}
+			filePath := filepath.Join(distDir, filepath.Clean(path))
+			if info, err := os.Stat(filePath); err == nil && !info.IsDir() {
+				c.File(filePath)
+				return
+			}
+			c.File(filepath.Join(distDir, "index.html"))
+		})
+	} else {
+		r.LoadHTMLGlob("web/templates/*")
+		r.GET("/", func(c *gin.Context) {
+			c.HTML(200, "index.html", nil)
+		})
 	}
 
 	log.Println("Server starting on :5050")

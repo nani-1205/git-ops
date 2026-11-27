@@ -1,0 +1,53 @@
+<header class="top-navbar" role="banner">
+  <div class="nav-left">
+    @if (workspaceState.activeView() === 'workspace') {
+      <button mat-button class="btn-back" (click)="workspaceState.goToHub()" matTooltip="Return to Tool Hub">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Hub</span>
+      </button>
+      <span class="nav-divider" aria-hidden="true">/</span>
+    }
+
+    <div class="brand-container" (click)="workspaceState.goToHub()">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </div>
+      <span class="brand-title">GIT-OPS</span>
+      <span class="view-badge">
+        {{ workspaceState.activeView() === 'hub' ? 'Hub' : getToolTitle() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <!-- Theme Selector -->
+    <div class="theme-picker-wrapper">
+      <mat-form-field appearance="outline" class="theme-picker-field" subscriptSizing="dynamic">
+        <mat-select [value]="themeService.currentTheme()" (selectionChange)="onThemeChange($event.value)" aria-label="Select Theme">
+          <mat-option value="dark">🌙 Dark</mat-option>
+          <mat-option value="light">☀️ Light</mat-option>
+          <mat-option value="mint">🌿 Mint</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- User Profile & Sign Out -->
+    @if (authService.currentUser(); as user) {
+      <div class="user-chip">
+        <img 
+          class="user-avatar" 
+          [src]="user.avatar_url || 'https://ui-avatars.com/api/?name=' + user.username + '&background=random'" 
+          [alt]="user.username + ' avatar'"
+          width="32" 
+          height="32">
+        <span class="user-name">{{ user.username }}</span>
+      </div>
+
+      <button mat-icon-button (click)="authService.logout()" class="btn-logout" matTooltip="Sign Out" aria-label="Sign out">
+        <mat-icon>logout</mat-icon>
+      </button>
+    }
+  </div>
+</header>

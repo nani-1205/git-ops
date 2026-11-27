@@ -1,0 +1,62 @@
+<div class="split-screen-login">
+  <!-- Left Form Section -->
+  <div class="login-left">
+    <div class="login-top-bar">
+      <div class="brand-header">
+        <img src="/images/logo.png" alt="Asset Telematics Logo" class="brand-logo" onerror="this.style.display='none'">
+        <span class="brand-text">Asset Telematics</span>
+      </div>
+
+      <div class="theme-select-container">
+        <mat-form-field appearance="outline" class="theme-select-field" subscriptSizing="dynamic">
+          <mat-select [value]="themeService.currentTheme()" (selectionChange)="onThemeChange($event.value)" aria-label="Select Theme">
+            <mat-option value="dark">🌙 Dark</mat-option>
+            <mat-option value="light">☀️ Light</mat-option>
+            <mat-option value="mint">🌿 Mint</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="login-card-center">
+      <div class="product-badge">
+        <span class="badge-dot"></span>
+        GIT-OPS v2.0
+      </div>
+
+      <h1 class="welcome-heading">
+        Holla,<br>
+        <span>Welcome Back</span>
+      </h1>
+
+      <p class="welcome-subtext">
+        Asset Telematics Private Limited — DevOps Intelligence & Code Scanning Platform
+      </p>
+
+      <div class="action-box">
+        <button mat-flat-button class="btn-gitlab-sso" (click)="onLogin()">
+          <svg class="gitlab-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="m22 13.29-3.33-10a.42.42 0 0 0-.14-.18.38.38 0 0 0-.22-.11.39.39 0 0 0-.23.07.42.42 0 0 0-.14.18l-2.26 6.67H8.32L6.1 3.26a.42.42 0 0 0-.1-.18.38.38 0 0 0-.26-.08.39.39 0 0 0-.23.07.42.42 0 0 0-.14.18L2 13.29a.74.74 0 0 0 .27.83L12 21l9.69-6.88a.71.71 0 0 0 .31-.83Z"/>
+          </svg>
+          Sign in with GitLab
+        </button>
+      </div>
+
+      <div class="login-footer">
+        <span>Don't have an account?</span>
+        <a href="mailto:support@assettl.com" class="support-link">Contact IT</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Visual Section -->
+  <div class="login-right" aria-hidden="true">
+    <div 
+      class="illustration-cover" 
+      [style.backgroundImage]="themeService.currentTheme() === 'dark' 
+        ? 'url(/images/login_illustration_dark.jpg)' 
+        : 'url(/images/login_illustration.jpg)'">
+      <div class="illustration-overlay"></div>
+    </div>
+  </div>
+</div>

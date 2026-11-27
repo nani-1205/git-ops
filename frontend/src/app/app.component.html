@@ -1,0 +1,22 @@
+@if (authService.isLoading()) {
+  <div class="app-initial-loader">
+    <mat-spinner diameter="44" strokeWidth="3"></mat-spinner>
+    <span class="loading-label">Connecting to GIT-OPS...</span>
+  </div>
+} @else {
+  @if (!authService.isAuthenticated()) {
+    <app-login></app-login>
+  } @else {
+    <div class="app-shell">
+      <app-navbar></app-navbar>
+
+      <div class="app-content">
+        @if (workspaceState.activeView() === 'hub') {
+          <app-hub></app-hub>
+        } @else {
+          <app-workspace></app-workspace>
+        }
+      </div>
+    </div>
+  }
+}
