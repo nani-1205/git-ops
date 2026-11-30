@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"gitlab-code-scan/internal/config"
@@ -41,11 +42,6 @@ func main() {
 	})
 	staticGroup.Static("/", "./web/static")
 
-	// Suppress browser favicon 404
-	r.GET("/favicon.ico", func(c *gin.Context) {
-		c.Status(http.StatusNoContent)
-	})
-
 	// Auth routes
 	auth := r.Group("/auth")
 	{
@@ -80,7 +76,7 @@ func main() {
 		// SPA catch-all for Angular routes and assets
 		r.NoRoute(func(c *gin.Context) {
 			path := c.Request.URL.Path
-			if len(path) >= 4 && (path[:4] == "/api" || (len(path) >= 5 && path[:5] == "/auth")) {
+			if strings.HasPrefix(path, "/api/") || path == "/api" || strings.HasPrefix(path, "/auth/") || path == "/auth" {
 				c.JSON(http.StatusNotFound, gin.H{"error": "Endpoint not found"})
 				return
 			}
@@ -92,6 +88,9 @@ func main() {
 			c.File(filepath.Join(distDir, "index.html"))
 		})
 	} else {
+		r.GET("/favicon.ico", func(c *gin.Context) {
+			c.Status(http.StatusNoContent)
+		})
 		r.LoadHTMLGlob("web/templates/*")
 		r.GET("/", func(c *gin.Context) {
 			c.HTML(200, "index.html", nil)
