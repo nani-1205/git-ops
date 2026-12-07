@@ -13,7 +13,8 @@ This document summarizes the development progress, architectural decisions, and 
 - **ORM:** GORM (`gorm.io/gorm`)
 - **GitLab Integration:** Official Go GitLab Client (`gitlab.com/gitlab-org/api/client-go`)
 - **PDF Generation:** gofpdf (`github.com/jung-kurt/gofpdf`)
-- **Frontend:** Vanilla HTML, CSS, JavaScript (Single Page Application — Tool Hub pattern)
+- **Excel Generation:** excelize (`github.com/xuri/excelize/v2`)
+- **Frontend:** Angular 19 + Angular Material (Material 3) SPA (`frontend/`) with legacy vanilla HTML/CSS/JS (`web/`) fallback
 
 ---
 
@@ -120,6 +121,31 @@ This document summarizes the development progress, architectural decisions, and 
 
 ---
 
+## Angular Material Frontend Migration (`feature/angular-material-frontend`)
+
+### Architecture & Tech Stack (`frontend/`)
+- **Framework:** Angular 19 standalone components with built-in `@if` / `@for` / `@switch` control flow and Signals (`signal()`, `computed()`).
+- **UI Library:** `@angular/material@19` & `@angular/cdk@19` using Material 3 (`mat.define-theme`, `mat.all-component-themes`, `mat.checkbox-density`).
+- **Core Services:**
+  - `AuthService`: Manages `/auth/me` session verification, OAuth login redirect, and logout.
+  - `ApiService`: Wraps `/api/groups`, `/api/groups/:id/projects`, `/api/scan`, `/api/reports/commits`, `/api/reports/compare`, `/api/scan/:id`, and PDF/XLSX blob exports.
+  - `ThemeService`: Signal-driven theme switcher (`dark` | `light` | `mint`) persisted to `localStorage` and synced to `document.body` (`theme-dark`, `theme-light`, `theme-mint`) with native `color-scheme` support.
+  - `WorkspaceStateService`: Persists `activeView` (`hub` | `workspace`) and `activeTool` (`scanner` | `commits` | `compare`) in `localStorage`.
+- **Feature Components:**
+  - `NavbarComponent`: Sticky 60px top bar with Back-to-Hub button, brand badge, compact Material theme selector, user avatar chip, and logout icon button.
+  - `LoginComponent`: Centered 50/50 split-screen login with Asset Telematics branding, theme selector, GitLab SSO button, and theme-aware illustration.
+  - `HubComponent`: Vertically centered Tool Hub with equal-height 3-column Material cards (`Code Scanner`, `Commit Reporter`, `Branch Compare`) and bottom-aligned tag chips.
+  - `WorkspaceComponent`: Viewport-locked dual-pane layout with independent scrolling, recursive group/subgroup tree with live search filtering (`filteredRootGroups`) and auto-expansion, multi-repo grid with ellipsis truncation and "Select All", tool-specific forms, `mat-progress-bar` job polling, structured results tables, and PDF/XLSX downloads.
+
+### Alignment, Packaging & Routing Updates
+- **Compact Form Fields & Checkboxes (`styles.scss`):** Added `.compact-form-field` (`36px` container height, `6px` vertical padding, centered `.mat-mdc-form-field-infix`) and `.compact-checkbox` (`mat.checkbox-density(-3)`) to eliminate Material 3 vertical misalignment in dense toolbars, sidebars, and repository grids.
+- **Material 3 Theme Deduplication:** Configured `$dark-theme` (`mat.all-component-themes`), `$light-theme`, and a dedicated `$mint-theme` (`mat.$cyan-palette` primary / `mat.$orange-palette` tertiary) with zero Sass duplication warnings.
+- **Development Proxy (`frontend/proxy.conf.json`):** Proxies `/api`, `/auth`, and `/static` from `http://localhost:4200` to the Go server on `http://localhost:5050`.
+- **Go SPA Serving (`cmd/server/main.go`):** Serves `frontend/dist/frontend/browser` when present with HTML5 `NoRoute` fallback (excluding `/api/*` and `/auth/*`), cleanly handling `/favicon.ico` without duplicate route panics, and falling back to `web/templates/*` otherwise.
+- **Multi-Stage `Dockerfile`:** 3-stage build (`node:22-alpine` → `golang:1.27-alpine` → `alpine:3.21`) bundling the compiled Angular SPA alongside the Go binary.
+
+---
+
 ## Known Limitations / Notes
 - **Self-Hosted SSL:** The scanner is configured to skip SSL verification (`InsecureSkipVerify: true`) for self-hosted GitLab instances with custom certificates.
 - **Rate Limiting:** Very high `PROJECT_WORKERS` × `FILE_WORKERS` values may trigger GitLab API rate limits. Defaults (4 × 3) are conservative and safe.
@@ -153,3 +179,6 @@ This document summarizes the development progress, architectural decisions, and 
 - [x] **Theme system:** Dark / Light / Mint (Retro) themes via CSS variables.
 - [x] **Login page theme select:** Theme can be selected before login.
 - [x] **Back to Hub button:** Pill-shaped button with animated back-arrow micro-interaction.
+- [x] **Main branch sync:** Merged/aligned latest `code-scan` codebase onto `main` and pushed to `origin/main`.
+- [x] **Angular Material migration (`feature/angular-material-frontend`):** Rebuilt frontend in Angular 19 + Material 3 with Dark/Light/Mint themes, Signals state, recursive group filtering, and multi-stage Docker + Go SPA hosting.
+- [x] **UI alignment & theming polish:** Resolved Material 3 duplicate theme warnings, compact form-field/checkbox alignment, 50/50 centered login layout, equal-height Hub cards, and dual-pane independent scrolling in Workspace.
