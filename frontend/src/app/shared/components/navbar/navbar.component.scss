@@ -97,10 +97,12 @@
     flex-shrink: 0;
 
     .theme-picker-wrapper {
-      width: 132px;
+      width: 136px;
+      flex-shrink: 0;
 
       .theme-picker-field {
         width: 100%;
+        display: block;
       }
     }
 

@@ -118,7 +118,8 @@
       overflow-y: auto;
       padding: var(--space-2) var(--space-1);
 
-      .loading-state, .empty-groups-msg {
+      .loading-state,
+      .empty-groups-msg {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -128,7 +129,8 @@
         font-size: 13px;
       }
 
-      .group-tree-list, .subgroups-list {
+      .group-tree-list,
+      .subgroups-list {
         list-style: none;
         margin: 0;
         padding: 0;
@@ -356,7 +358,8 @@
           overflow-y: auto;
           padding: var(--space-2);
 
-          .loading-state, .no-projects-msg {
+          .loading-state,
+          .no-projects-msg {
             padding: var(--space-3);
             text-align: center;
             color: var(--color-text-muted);
@@ -368,18 +371,25 @@
           }
 
           .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
 
             .project-item {
+              width: 100%;
               min-width: 0;
               padding: 4px 8px;
               border-radius: var(--radius-sm);
               border: 1px solid transparent;
+              border-bottom: 1px solid var(--color-border-subtle);
               transition: background-color var(--transition-fast);
               display: flex;
               align-items: center;
+              overflow: hidden;
+
+              &:last-child {
+                border-bottom-color: transparent;
+              }
 
               &:hover {
                 background: var(--color-surface-hover);
@@ -392,10 +402,12 @@
 
               .project-checkbox {
                 width: 100%;
+                min-width: 0;
                 overflow: hidden;
 
                 ::ng-deep .mdc-form-field {
                   width: 100%;
+                  min-width: 0;
                 }
 
                 ::ng-deep .mdc-label {
@@ -408,7 +420,7 @@
               }
 
               .project-namespace {
-                font-size: 12px;
+                font-size: 12.5px;
                 font-family: var(--font-mono);
                 color: var(--color-text);
               }
@@ -641,7 +653,9 @@
             white-space: nowrap;
           }
 
-          .cell-date, .cell-stats, .cell-action {
+          .cell-date,
+          .cell-stats,
+          .cell-action {
             white-space: nowrap;
           }
 

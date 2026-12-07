@@ -54,10 +54,12 @@
       }
 
       .theme-select-container {
-        width: 132px;
+        width: 136px;
+        flex-shrink: 0;
 
         .theme-select-field {
           width: 100%;
+          display: block;
         }
       }
     }
