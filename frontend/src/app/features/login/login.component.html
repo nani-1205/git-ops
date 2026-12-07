@@ -8,7 +8,7 @@
       </div>
 
       <div class="theme-select-container">
-        <mat-form-field appearance="outline" class="theme-select-field" subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" class="theme-select-field compact-form-field" subscriptSizing="dynamic">
           <mat-select [value]="themeService.currentTheme()" (selectionChange)="onThemeChange($event.value)" aria-label="Select Theme">
             <mat-option value="dark">🌙 Dark</mat-option>
             <mat-option value="light">☀️ Light</mat-option>

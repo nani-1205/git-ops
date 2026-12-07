@@ -35,18 +35,18 @@
           </div>
         </div>
 
-        <mat-card-content class="tool-card-body">
+        <div class="tool-card-body">
           <h3 class="tool-title">{{ tool.title }}</h3>
           <p class="tool-desc">{{ tool.description }}</p>
-        </mat-card-content>
+        </div>
 
-        <mat-card-footer class="tool-card-footer">
+        <div class="tool-card-footer">
           <div class="chip-container">
             @for (tag of tool.tags; track tag) {
               <span class="tool-tag">{{ tag }}</span>
             }
           </div>
-        </mat-card-footer>
+        </div>
       </mat-card>
     }
   </section>

@@ -4,8 +4,13 @@
   width: 100%;
   background-color: var(--color-bg);
 
+  @media (max-width: 900px) {
+    flex-direction: column;
+  }
+
   .login-left {
     flex: 1;
+    max-width: 50%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -16,7 +21,10 @@
     border-right: 1px solid var(--color-border);
 
     @media (max-width: 900px) {
+      max-width: 100%;
+      border-right: none;
       padding: var(--space-4);
+      min-height: 100vh;
     }
 
     .login-top-bar {
@@ -24,6 +32,7 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
+      gap: var(--space-3);
 
       .brand-header {
         display: flex;
@@ -40,31 +49,24 @@
           font-size: 16px;
           font-weight: 600;
           color: var(--color-text);
+          line-height: 1;
         }
       }
 
       .theme-select-container {
-        width: 110px;
+        width: 132px;
 
-        ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-          display: none;
-        }
-        ::ng-deep .mat-mdc-text-field-wrapper {
-          padding: 0 8px;
-          height: 34px;
-        }
-        ::ng-deep .mat-mdc-form-field-flex {
-          height: 34px;
-          align-items: center;
+        .theme-select-field {
+          width: 100%;
         }
       }
     }
 
     .login-card-center {
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
-      margin: auto 0;
-      padding: var(--space-4) 0;
+      margin: auto;
+      padding: var(--space-5) 0;
 
       .product-badge {
         display: inline-flex;
@@ -90,9 +92,9 @@
       }
 
       .welcome-heading {
-        font-size: 38px;
+        font-size: 40px;
         font-weight: 700;
-        line-height: 1.15;
+        line-height: 1.12;
         letter-spacing: -0.03em;
         color: var(--color-text);
         margin: 0 0 var(--space-2) 0;
@@ -102,13 +104,13 @@
         }
 
         @media (max-width: 600px) {
-          font-size: 30px;
+          font-size: 32px;
         }
       }
 
       .welcome-subtext {
         font-size: 15px;
-        line-height: 1.5;
+        line-height: 1.55;
         color: var(--color-text-secondary);
         margin: 0 0 var(--space-5) 0;
       }
@@ -151,6 +153,8 @@
         font-size: 13px;
         color: var(--color-text-muted);
         display: flex;
+        align-items: center;
+        justify-content: center;
         gap: 6px;
 
         .support-link {
@@ -167,7 +171,7 @@
   }
 
   .login-right {
-    flex: 1.2;
+    flex: 1;
     position: relative;
     overflow: hidden;
 
@@ -186,7 +190,7 @@
       .illustration-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(135deg, rgba(11, 15, 25, 0.4) 0%, rgba(11, 15, 25, 0.1) 100%);
+        background: linear-gradient(135deg, rgba(11, 15, 25, 0.35) 0%, rgba(11, 15, 25, 0.08) 100%);
       }
     }
   }

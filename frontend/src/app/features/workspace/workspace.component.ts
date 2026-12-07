@@ -46,6 +46,33 @@ export class WorkspaceComponent implements OnInit {
   readonly rootGroups = signal<GitlabGroup[]>([]);
   readonly isGroupsLoading = signal<boolean>(false);
   readonly groupSearchText = signal<string>('');
+  readonly expandedGroupIds = signal<Set<number>>(new Set());
+
+  readonly filteredRootGroups = computed<GitlabGroup[]>(() => {
+    const query = this.groupSearchText().toLowerCase().trim();
+    const roots = this.rootGroups();
+    if (!query) return roots;
+
+    const filterNodes = (nodes: GitlabGroup[]): GitlabGroup[] => {
+      const result: GitlabGroup[] = [];
+      for (const node of nodes) {
+        const filteredChildren = node.children ? filterNodes(node.children) : [];
+        const selfMatches =
+          node.name.toLowerCase().includes(query) ||
+          node.full_path.toLowerCase().includes(query);
+
+        if (selfMatches || filteredChildren.length > 0) {
+          result.push({
+            ...node,
+            children: filteredChildren
+          });
+        }
+      }
+      return result;
+    };
+
+    return filterNodes(roots);
+  });
 
   // Projects state
   readonly projects = signal<GitlabProject[]>([]);
@@ -118,9 +145,22 @@ export class WorkspaceComponent implements OnInit {
     this.rootGroups.set(roots);
   }
 
+  isGroupExpanded(group: GitlabGroup): boolean {
+    if (this.groupSearchText().trim() && group.children && group.children.length > 0) {
+      return true;
+    }
+    return this.expandedGroupIds().has(group.id);
+  }
+
   toggleGroupExpansion(group: GitlabGroup, event: MouseEvent): void {
     event.stopPropagation();
-    group.expanded = !group.expanded;
+    const expanded = new Set(this.expandedGroupIds());
+    if (expanded.has(group.id)) {
+      expanded.delete(group.id);
+    } else {
+      expanded.add(group.id);
+    }
+    this.expandedGroupIds.set(expanded);
   }
 
   toggleGroupSelection(group: GitlabGroup, checked: boolean): void {

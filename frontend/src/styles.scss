@@ -85,6 +85,7 @@ html {
 
 // ── Dark Mode (Default) ─────────────────────────────────────────────────────
 body.theme-dark {
+  color-scheme: dark;
   --color-bg: #0b0f19;
   --color-surface: #111827;
   --color-surface-hover: #1f2937;
@@ -116,6 +117,7 @@ body.theme-dark {
 
 // ── Light Mode ──────────────────────────────────────────────────────────────
 body.theme-light {
+  color-scheme: light;
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
   --color-surface-hover: #f1f5f9;
@@ -149,6 +151,7 @@ body.theme-light {
 
 // ── Mint Mode (Retro & Fresh) ───────────────────────────────────────────────
 body.theme-mint {
+  color-scheme: light;
   --color-bg: #f0fdfa;
   --color-surface: #ffffff;
   --color-surface-hover: #ccfbf1;
@@ -221,4 +224,39 @@ body {
 // Code snippets
 code, pre {
   font-family: var(--font-mono);
+}
+
+// Compact Material Form Field (36px height, properly vertically centered infix)
+.compact-form-field {
+  --mat-form-field-container-height: 36px;
+  --mat-form-field-container-vertical-padding: 6px;
+  --mat-form-field-container-text-size: 13px;
+  --mat-form-field-container-text-line-height: 24px;
+  --mat-select-trigger-text-size: 13px;
+  --mat-select-trigger-text-line-height: 24px;
+
+  .mat-mdc-text-field-wrapper {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .mat-mdc-form-field-infix {
+    min-height: 36px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    display: flex;
+    align-items: center;
+  }
+
+  .mat-mdc-form-field-icon-prefix,
+  .mat-mdc-form-field-icon-suffix {
+    display: flex;
+    align-items: center;
+    padding: 0 !important;
+  }
+}
+
+// Compact Material Checkbox for dense trees & lists
+.compact-checkbox {
+  @include mat.checkbox-density(-3);
 }
