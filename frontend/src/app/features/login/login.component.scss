@@ -131,12 +131,12 @@
           justify-content: center;
           gap: var(--space-2);
           transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
-          box-shadow: 0 4px 12px rgba(252, 109, 38, 0.25);
+          box-shadow: var(--shadow-sso);
 
           &:hover {
             background-color: var(--color-primary-hover);
             transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(252, 109, 38, 0.35);
+            box-shadow: var(--shadow-sso-hover);
           }
 
           &:active {

@@ -112,6 +112,8 @@ body.theme-dark {
   --code-border: #1f2937;
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
   --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-sso: 0 4px 12px rgba(252, 109, 38, 0.25);
+  --shadow-sso-hover: 0 6px 16px rgba(252, 109, 38, 0.35);
   --scrollbar-thumb: #374151;
 }
 
@@ -144,6 +146,8 @@ body.theme-light {
   --code-border: #cbd5e1;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-sso: 0 4px 12px rgba(226, 67, 41, 0.22);
+  --shadow-sso-hover: 0 6px 16px rgba(226, 67, 41, 0.32);
   --scrollbar-thumb: #cbd5e1;
 
   @include mat.all-component-colors($light-theme);
@@ -178,6 +182,8 @@ body.theme-mint {
   --code-border: #99f6e4;
   --shadow-card: 0 4px 16px rgba(15, 118, 110, 0.08);
   --shadow-hover: 0 8px 24px rgba(15, 118, 110, 0.16);
+  --shadow-sso: 0 4px 12px rgba(15, 118, 110, 0.25);
+  --shadow-sso-hover: 0 6px 16px rgba(15, 118, 110, 0.35);
   --scrollbar-thumb: #5eead4;
 
   @include mat.all-component-colors($mint-theme);
